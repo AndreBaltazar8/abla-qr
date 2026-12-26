@@ -22,8 +22,16 @@ fun main: int {
     }
     println("version ${matrix.version}, level ${qrEcName(matrix.errorCorrection)}, mask ${matrix.mask}")
 
-    Path("$prefix.svg").writeTextAtomic(qrSvg(matrix))
-    Path("$prefix.png").writeTextAtomic(qrPng(matrix, QrRenderOptions(scale = 10, darkColor = 0x1B2A4A)))
+    val svg = Path("$prefix.svg").writeTextAtomicResult(qrSvg(matrix))
+    if (!svg.succeeded) {
+        eprintln("$prefix.svg: ${svg.operation} failed (error ${svg.errorCode})")
+        return 1
+    }
+    val png = Path("$prefix.png").writeTextAtomicResult(qrPng(matrix, QrRenderOptions(scale = 10, darkColor = 0x1B2A4A)))
+    if (!png.succeeded) {
+        eprintln("$prefix.png: ${png.operation} failed (error ${png.errorCode})")
+        return 1
+    }
 
     // The module matrix is there for any other output.
     for (y in 0 until matrix.size) {
