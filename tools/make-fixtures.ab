@@ -8,6 +8,7 @@
 // tests/fixtures_test.ab read). The base codes are made by this library: tests/reference_test.ab proves its matrices equal
 // segno's and python-qrcode's bit for bit, so they are what those encoders made. The codes that other encoders (qrencode, segno,
 // python-qrcode) made, and the modes this library cannot create, are committed in tests/interop/other-encoders.
+import "abla/array"
 import "abla/bytes"
 import "abla/compression/gzip"
 import "abla/crypto"
@@ -40,7 +41,7 @@ class Gray(val width: int, val height: int, val pixels: array<f64>)
 
 fun copyOf(image: Gray): Gray {
     val pixels: array<f64> = []
-    for (value in image.pixels) pixels.append(value)
+    pixels.appendAll(image.pixels)
     Gray(image.width, image.height, pixels)
 }
 

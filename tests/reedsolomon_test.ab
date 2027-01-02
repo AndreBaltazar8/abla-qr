@@ -1,3 +1,4 @@
+import "abla/array"
 import "abla/test"
 import "support.ab"
 import "../src/qr.ab"
@@ -11,7 +12,7 @@ private fun listText(values: array<int>): string {
 
 private fun copyOf(values: array<int>): array<int> {
     val out: array<int> = []
-    for (value in values) out.append(value)
+    out.appendAll(values)
     out
 }
 
@@ -31,7 +32,7 @@ fun main: int {
     expectEqual(listText(ecc), "196,35,39,119,235,215,231,226,93,23,", "HELLO WORLD check bytes")
 
     val clean = copyOf(data)
-    for (byte in ecc) clean.append(byte)
+    clean.appendAll(ecc)
 
     val untouched = copyOf(clean)
     expectEqual(qrRsCorrect(untouched, 10, 5), 0, "clean codeword needs nothing")
