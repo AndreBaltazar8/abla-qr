@@ -1,3 +1,6 @@
 name = "abla-qr"
 version = "0.1.0"
+description = "QR code writer and reader, for PNG, JPEG and SVG"
+license = "MPL-2.0"
+compiler = ">=0.2.96"
 entry = "src/qr.ab"
