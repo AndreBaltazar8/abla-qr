@@ -3,19 +3,44 @@
 Creates and reads QR codes, in plain Abla with no dependencies beyond the
 standard library.
 
+## Start
+
+With [Abla](https://abla.dev) installed, make a project and add the package:
+
+```sh
+ablac new my-app
+cd my-app
+ablac package add AndreBaltazar8/abla-qr
+```
+
+Replace `src/main.ab` with this program, which writes a code and reads it back:
+
 ```abla
 import github("AndreBaltazar8/abla-qr")
 import "abla/fs"
+import "abla/io"
 
-fun writeTicket(url: string): bool {
-    val matrix = qrEncode(url, QrOptions(errorCorrection = qrEcQuartile)).matrix
-    if (matrix == null) return false
-    Path("ticket.svg").writeTextAtomic(qrSvg(matrix)) &&
-        Path("ticket.png").writeTextAtomic(qrPng(matrix))
+fun main: int {
+    val matrix = qrEncode("https://example.com/ticket/1", QrOptions(errorCorrection = qrEcQuartile)).matrix
+    if (matrix == null) return 1
+    if (!Path("ticket.svg").writeTextAtomic(qrSvg(matrix)) || !Path("ticket.png").writeTextAtomic(qrPng(matrix))) {
+        eprintln("could not write the files")
+        return 1
+    }
+
+    // The reader takes the bytes of a PNG or JPEG file, such as a photograph.
+    val read = qrReadImageFile(Path("ticket.png").readText())
+    val decoded = read.decoded
+    if (decoded == null) {
+        eprintln(read.error)
+        return 1
+    }
+    println(decoded.data)
+    0
 }
-
-fun readTicket(photo: string): string? = qrReadImageFile(photo).decoded?.data
 ```
+
+`ablac run` prints the address and leaves `ticket.svg` and `ticket.png`.
 
 ## Creating
 
